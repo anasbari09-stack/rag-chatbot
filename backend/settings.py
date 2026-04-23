@@ -1,3 +1,9 @@
+from dotenv import load_dotenv
+import os
+
+load_dotenv()  #load data from .env because start jango anything
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'fallback-key-for-dev') #get the key if not find it take the replace one
+
 """
 Django settings for backend project.
 
