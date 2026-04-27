@@ -1,0 +1,40 @@
+[ENTITY: OMNIA SCHOOL OF BUSINESS AND TECHNOLOGY (OSBT)]
+
+# GENERAL INFORMATION
+- Full Name: OMNIA School of Business and Technology (OSBT).
+- Location: 202 lotissement Haj Fatah, OULFA – Casablanca, Morocco (near Casablanca Finance City).
+- Status: State-Accredited Private Higher Professional Training School (Accréditée et Reconnue par l'État).
+- Founding Year: 2021.
+- Philosophy: "Learning by Doing" — 80% of the curriculum is project-based and practical.
+- Key Advantage: Guaranteed internships and a dedicated Professional Insertion Service (SIP) for students ("OSBiciens" and "OSTiciens").
+- Environment: Multicultural with over 14 nationalities represented.
+
+# CONTACT DETAILS
+- Website: https://osbt.ma / https://ecole-gestion-omnia.ma / https://ecole-informatique-omnia.ma
+- Email: contact@osbt.ma / osbt.school@gmail.com
+- Phone: +212 520 41 17 17 / +212 661 36 31 27
+- Working Hours: Monday - Sunday, 08:00 AM - 08:00 PM.
+
+# ACADEMIC PROGRAMS
+## 1. Information Technology & Multimedia (OST - Omnia School of Technology)
+- Technicien Spécialisé (Bac+2): Software Development, Multimedia Development, Infographics.
+- Licence Professionnelle (Bac+3): Full Stack Web & Mobile Development, Networks and Cybersecurity, Graphic Design and Digital Innovation.
+- Master (Bac+5): Computer and Internet Engineering.
+- Doctorate: DBA (Doctor of Business Administration).
+- Key Technologies Taught: Python, Java, Flutter, PHP, SQL, Big Data, AI, DevOps, Agile (Scrum/Kanban).
+
+## 2. Business & Management (OSB - Omnia School of Business)
+- Technicien (Access without Bac): Commercial Action, Marketing, Infographics.
+- Technicien Spécialisé (Bac+2): Business Management, International Trade.
+- Licence Professionnelle (Bac+3): Management & Business Administration (MAE), Accounting & Finance Management, Digital Marketing, Human Resources, Logistics & Transport.
+- Master / MBA (Bac+5): Digital Marketing & Communication, Human Resources, International Management & Logistics, Professional Science in Management.
+
+# ADMISSION & MODALITIES
+- Entry Requirements: Bac (for Bac+2), Bac+2 (for License), or Bac+3 (for Master).
+- Learning Modes: Day classes, Evening classes, Weekend classes (for working professionals), and E-learning.
+- Recognition: National accreditation for diplomas; International equivalencies through partnerships.
+
+# INTERNATIONAL PARTNERSHIPS
+- Global Reach: Privileged partnerships with universities in France, Switzerland (e.g., Wes'Sup), and China (Yiwu Trade).
+- Mobility: Academic mobility programs allowing students to study part of their curriculum abroad (especially in China and Europe).
+- Credits: Programs follow the European Credits Transfer System (ECTS).
