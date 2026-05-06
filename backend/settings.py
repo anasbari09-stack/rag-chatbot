@@ -1,5 +1,6 @@
 from dotenv import load_dotenv
 import os
+from pathlib import Path
 
 load_dotenv()  #load data from .env because start jango anything where there are the keys
 SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'fallback-key-for-dev') #get the key if not find it take the replace one
@@ -16,7 +17,7 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
 
-from pathlib import Path
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -122,3 +123,18 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = "static/"
+
+# How long a session lasts (in seconds)
+# 86400 = 24 hours
+# Real production value depends on security requirements:
+# Banking apps: 15 minutes
+# Social apps: 30 days
+SESSION_COOKIE_AGE = 86400
+
+# Refresh session expiry on every request
+# Means: "24 hours since last activity" not "24 hours since login"
+SESSION_SAVE_EVERY_REQUEST = True
+
+# Session cookie is not accessible via JavaScript
+# Prevents XSS attacks from stealing the session cookie
+SESSION_COOKIE_HTTPONLY = True
