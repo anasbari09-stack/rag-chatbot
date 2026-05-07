@@ -65,3 +65,12 @@
 - Got: 401 with "Non authentifié"
 - status: PASS
 
+## Test 14 — chat Without session cookie(unauthenticated)
+Body: {"message": "test"}
+Expected: 401 Non authentifié
+Got: 401 with "Non authentifié"
+
+## Test 14 — chat With session cookie(authenticated)
+Body: {"message": "test"}
+Expected: 200 response from API
+Got: 200 with response from API

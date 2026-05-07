@@ -1,5 +1,38 @@
 from django.contrib import admin
 from .models import Message, Conversation
+from django.contrib.auth.models import User    #import user table already complete from django
+from django.contrib.auth.admin import UserAdmin #  By importing 'UserAdmin', we ensure we don't re-invent the wheel. We take 90% of what's already built and only change the 10% we need. This is "Open-Closed Principle" in practice.
+
+class CustomerAdmin(UserAdmin):
+    # 3. INTERFACE DESIGN: "Column Prioritization"
+    # System Design: We define the 'list_display' to control what the admin sees
+    # at a glance. Adding 'conversation_count' here avoids the "N+1 problem" 
+    # of clicking into every user to see their activity. 
+     list_display = ['username', 'email', 'date_joined', 'is_active', 'conversation_count']
+
+     # 4. COMPUTATIONAL LAYER: "Calculated Fields"
+    # Engineering Thinking: This is a "Calculated Field." Instead of storing 
+    # the count in the database (which can get out of sync), we calculate it 
+    # on the fly. 
+    # NOTE: In a high-traffic system, we would optimize this with 'annotate()' 
+    # to avoid multiple database hits.
+     def conversation_count(self, obj):
+          # 'obj' here is the User that they are currently working on
+          return obj.conversations.count()
+     
+     # 5. UI/UX CONTRACT: "Human-Readable Labels"
+     # Engineering Thinking: Code-speak ('conversation_count') is for devs. 
+     # 'Conversations' is for human admins. This separation makes the 
+     # tool accessible to non-technical staff.
+     conversation_count.short_description = 'Conversations'
+
+# System Design: Django comes with 'User' pre-registered. 
+# To change how it looks, we must "Unregister" the original and 
+# "Register" our custom version. This is the "Hook Pattern" – 
+# intercepting a standard flow to inject custom behavior.
+admin.site.unregister(User)
+admin.site.register(User, CustomerAdmin)
+    
 
 class MessageInline(admin.TabularInline):
      """

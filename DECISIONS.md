@@ -47,3 +47,14 @@ Date: 03/05/2026
 **Decision:** Used `user__username` in `ConversationAdmin` search fields.
 
 **Reasoning:** Since `Conversation` links to `User` via a Foreign Key, the double underscore syntax is required to perform a SQL JOIN, allowing admins to search conversations by the owner's username instead of just their ID.
+
+## 004 — Why vague error messages on login failure
+Date: 07/05/2026
+
+### Decision
+Return "Identifiants incorrects" for both wrong username 
+and wrong password. Never specify which one failed.
+
+### Reasoning
+This helps secure user accounts. 
+Attackers cannot know if the username or password is wrong.

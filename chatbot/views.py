@@ -29,6 +29,9 @@ You are the official AI Assistant for OMNIA School of Business and Technology (O
 # @csrf_exempt katkhlli had l-view t-accepti l-POST requests bla dak l-token dyal Django (hadi mofida l-APIs)
 @csrf_exempt
 def chat_view(request):
+    # if you're not login/i don't know who you are you can't take any information from the api
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Non authentifié"}, status=401)
     # Kan-checkiw wach l-requête hiya POST, ila kant chi haja khra (bhal GET) kantseddouha b error 405
     if request.method != 'POST':
         return JsonResponse({"error": "Méthode non autorisée"}, status=405)
