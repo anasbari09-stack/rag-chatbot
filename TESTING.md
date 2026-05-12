@@ -74,3 +74,44 @@ Got: 401 with "Non authentifié"
 Body: {"message": "test"}
 Expected: 200 response from API
 Got: 200 with response from API
+
+
+# Test Results — the complete conversation flow
+
+## Test 1 — Start a new conversation
+body: {"message": "Quels sont les horaires de l'école?"}
+Expected: Note the conversation_id returned ,is_new_conversation should be true
+Got:{"response": "Je suis désolé, mais je n'ai pas encore d'informations spécifiques sur les horaires de l'école.", "conversation_id": 9, "is_new_conversation": true}
+
+## Test 2 — Continue the same conversation
+body: {
+    "message": "Et le samedi?",
+    "conversation_id": [id from Test 1]
+}
+Expected: Response should reference Saturday specifically, is_new_conversation should be false, The AI has context from the previous message
+Got: {"response": "Je suis d\u00e9sol\u00e9, mais je n'ai toujours pas d'informations sp\u00e9cifiques sur les horaires de l'\u00e9cole, y compris pour le samedi.", "conversation_id": 9, "is_new_conversation": false}
+
+## Test 3 — Start a second conversation
+body: {"message": "Comment contacter le secrétariat?"}
+Expected: Different conversation_id than Test 1
+Got:{"response": "Je suis desole, mais je n'ai pas encore d'informations specifiques sur les coordonnees du secretariat d'OMNIA School of Business and Technology.", "conversation_id": 11, "is_new_conversation": true}
+
+## Test 4 — List conversations
+body: {"message": "Comment contacter le secrétariat?"}
+Expected: Should show conversations, Titles should reflect first messages, message_count should be accurate
+Got: {"conversations": [{"id": 11, "title": "Comment contacter le secr\u00e9tariat?", "created_at": "2026-05-12T08:43:02.611815+00:00", "message_count": 2, "last_message_preview": "Je suis d\u00e9sol\u00e9, mais je n'ai pas encore d'informations sp\u00e9cifiques sur les coord...", "last_message_role": "assistant"}, {"id": 10, "title": "Comment contacter le secr\u00e9tariat?", "created_at": "2026-05-12T08:42:38.200327+00:00", "message_count": 1, "last_message_preview": "Comment contacter le secr\u00e9tariat?", "last_message_role": "user"}, {"id": 9, "title": "Quels sont les horaires de l'\u00e9cole?", "created_at": "2026-05-12T08:15:39.613586+00:00", "message_count": 7, "last_message_preview": "Je suis d\u00e9sol\u00e9, mais je n'ai toujours pas d'informations sp\u00e9cifiques sur les hor...", "last_message_role": "assistant"}, {"id": 8, "title": "Quels sont les horaires de l'\u00e9cole?", "created_at": "2026-05-12T08:02:46.003068+00:00", "message_count": 2, "last_message_preview": "Je suis d\u00e9sol\u00e9, mais je n'ai pas encore d'informations sp\u00e9cifiques sur les horai...", "last_message_role": "assistant"}, {"id": 7, "title": "Quels sont les horaires de l'\u00e9cole?", "created_at": "2026-05-12T08:02:20.682236+00:00", "message_count": 1, "last_message_preview": "Quels sont les horaires de l'\u00e9cole?", "last_message_role": "user"}, {"id": 6, "title": "Quels sont les horaires de l'\u00e9cole?", "created_at": "2026-05-12T07:36:37.047960+00:00", "message_count": 2, "last_message_preview": "Je suis d\u00e9sol\u00e9, mais je n'ai pas encore d'informations sp\u00e9cifiques sur les horai...", "last_message_role": "assistant"}, {"id": 5, "title": "Quels sont les horaires de l'\u00e9cole?", "created_at": "2026-05-12T07:35:24.003662+00:00", "message_count": 1, "last_message_preview": "Quels sont les horaires de l'\u00e9cole?", "last_message_role": "user"}]}
+
+## Test 5 — Get conversation history:
+Expected: Should show 4 messages (2 user + 2 bot), In chronological order, chunks_retrieved should be 0 (RAG not integrated yet)
+Got: 4 messages (2 user + 2 bot), In chronological order, chunks_retrieved should be 0
+
+## Test 6 — Try to access another user's conversation
+Expected: Should return 404 — not the current user's conversation
+Got: return 404 with "Conversation non trouvée"
+
+## Test 7 — Chat without authentication:
+body: {"message": "test"}
+Expected: Should return 401
+Got: return 401 with ""Non authentifie""
+
+

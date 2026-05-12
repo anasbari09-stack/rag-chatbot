@@ -58,3 +58,83 @@ and wrong password. Never specify which one failed.
 ### Reasoning
 This helps secure user accounts. 
 Attackers cannot know if the username or password is wrong.
+
+## 005 — Why logout is POST not GET
+Date: 07/05/2026
+
+### Decision
+Logout should use POST because it changes the user session on the server. 
+When the user logs out, the system removes the session information from the database.
+
+## 006 — Why SESSION_COOKIE_HTTPONLY = True
+Date: 07/05/2026
+
+### Decision
+SESSION_COOKIE_HTTPONLY = True tells the browser not to allow JavaScript access to the cookie. 
+This helps prevent XSS attacks from stealing the session cookie.
+
+## 007 — Why you verify user=user when fetching by ID (security)
+Date: 09/05/2026
+
+### Decision
+We verify user=user to enforce Strict Authorization. While Authentication proves who you are, Authorization proves what you own. Without this check, the system would be vulnerable to an IDOR (Insecure Direct Object Reference) attack, where a user could simply change the ID number in a request to 'spy' on someone else's chat history.
+
+## Memory & Context Management
+### Decision: Limit Conversation History to 20 Messages
+Date: 09/05/2026
+
+- **Why:** To balance between providing enough context for the RAG system and managing API costs.
+- **Technical Reasoning:** 
+  1. **Cost Control:** Reduces token usage per request.
+  2. **Performance:** Decreases latency for faster AI responses.
+  3. **Model Focus:** Prevents the "lost in the middle" effect where the LLM loses accuracy with massive contexts.
+
+### Decision: Return HTTP 503 for External API Failures
+Date: 11/05/2026
+- **Action:** Wrapped the Gemini `generate_content` call in a try-except block that returns a 503 status code on failure.
+- **Why:** To distinguish between internal application bugs (500) and external dependency outages (503).
+- **Technical Reasoning:** 
+  - Prevents "false alarms" in error monitoring.
+  - Correctly signals to clients/load-balancers that the error is transient and external, rather than a permanent code failure.
+
+### Decision: Include last_message_role in Conversation List API
+Date: 11/05/2026
+- **Problem:** The Frontend cannot distinguish between a pending AI response and a completed interaction without fetching the entire message history.
+- **Solution:** Added `last_message_role` to the list endpoint.
+- **Impact:** 
+    1. **UI Clarity:** Enables "You: [text]" vs "Bot: [text]" previews.
+    2. **UX Control:** Allows the frontend to disable input fields while the assistant role is active/processing.
+    3. **Efficiency:** Reduces API calls by providing state metadata directly in the list view.
+
+### Decision: Typed Path Converters in Routing
+Date: 11/05/2026
+- **Pattern:** Using `<int:conversation_id>` instead of generic `<conversation_id>`.
+- **Why:** To implement 'Input Validation at the Edge.'
+- **Technical Reasoning:** 
+- Stops the system from wasting time on wrong or broken IDs that aren't numbers.
+- Does the messy work for you by turning text into numbers automatically, so your code stays clean.
+- Makes your app safer by blocking hackers from trying to put bad code into your links.
+
+### Decision: Status Code Policy (404 vs 403)
+Date: 11/05/2026
+- **Policy for Student API:** Return 404 for unauthorized resource access.
+- **Why:** To prevent Resource Enumeration and protect student privacy (Cloaking).
+- **Policy for Staff/Admin API (Future):** Return 403 for unauthorized access.
+- **Why:** To provide clear feedback on permission levels and reduce "Broken Link" support tickets from internal staff.
+
+## 011 — Why call Gemini before saving to database
+Date: today
+
+### Decision
+Changed order: call Gemini first, then save both messages 
+atomically with transaction.atomic().
+
+### Problem this solves
+Previous design saved user message before Gemini call.
+When Gemini failed, orphaned user messages accumulated
+with no corresponding bot response, corrupting conversation history.
+
+### Why transaction.atomic() over delete-on-error
+Deleting on error is manual cleanup that can itself fail.
+transaction.atomic() guarantees atomicity at the database level —
+both saves succeed or both are rolled back automatically.
