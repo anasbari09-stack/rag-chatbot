@@ -6,6 +6,8 @@ from google import genai
 from google.genai import types
 from .models import Conversation
 from django.db import transaction
+from .context_provider import get_context
+from django.shortcuts import render, redirect
 from .services import (
     get_or_create_conversation,
     get_conversation_history,
@@ -83,9 +85,14 @@ def chat_view(request):
     # --- STEP 7: PROMPT ENGINEERING ---
     # This is where the "RAG" happens. We inject school data into the prompt.
     # Temperature 0.0 = "Deterministic." It means the AI won't be "creative" or "random."
-    context_data = "No specific school data loaded yet."
-    grounded_prompt = SYSTEM_PROMPT.format(context=context_data)
+    context, chunks_count = get_context(
+    user_message=user_message,
+    conversation_history=history
+)
+    grounded_prompt = SYSTEM_PROMPT.format(context=context)
+    
     contents = build_gemini_contents(history, user_message)
+    print(f"### The contents ###\n{contents}")
     # --- STEP 8: THE EXTERNAL API CALL ---
     try:
         response = gemini_client.models.generate_content(
@@ -212,3 +219,97 @@ def conversation_detail_view(request, conversation_id):
         ]
     })
 
+@csrf_exempt
+def delete_conversation_view(request, conversation_id):
+    """
+    DELETE /api/conversations/{id}/
+    
+    Permanently deletes a conversation and all its messages.
+    Only the owner can delete their own conversations.
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Non authentifié"}, status=401)
+    
+    if request.method != 'DELETE':
+        return JsonResponse({"error": "Méthode non autorisée"}, status=405)
+    
+    # check authorization
+    try:
+        conversation = Conversation.objects.get(
+            id = conversation_id,
+            user = request.user
+        )
+    except Conversation.DoesNotExist:
+        return JsonResponse({"error": "Conversation non trouvée"}, status=404)
+    
+    message_count = conversation.messages.count()
+    conversation.delete() # CASCADE deletes all messages
+
+    return JsonResponse({
+        "message": "Conversation supprimée",
+        "deleted_messages": message_count
+    })
+
+
+@csrf_exempt
+def rename_conversation_view(request, conversation_id):
+    """
+    PATCH /api/conversations/{id}/rename/
+    
+    Renames a conversation title.
+    Only the owner can rename their own conversations.
+    Uses PATCH because we're partially updating one field.
+    (PUT would mean replacing the whole object.)
+    """
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Non authentifié"}, status=401)
+    
+    if request.method != 'PATCH':
+        return JsonResponse({"error": "Méthode non autorisée"}, status=405)
+    
+    try:
+        body = json.loads(request.body)
+    except json.JSONDecodeError:
+        return JsonResponse({"error": "JSON invalide"}, status=400)
+    
+    new_title = body.get('title', '').strip()
+    if not new_title:
+        return JsonResponse({"error": "Titre requis"}, status=400)
+    
+    try:
+        conversation = Conversation.objects.get(
+            id=conversation_id,
+            user=request.user  # ownership check — same pattern as delete
+        )
+    except Conversation.DoesNotExist:
+        return JsonResponse({"error": "Conversation non trouvée"}, status=404)
+    
+    # Truncate to match model's max_length=200
+    conversation.title = new_title[:200]
+    conversation.save()
+    
+    return JsonResponse({
+        "message": "Titre mis à jour",
+        "title": conversation.title
+    })
+
+
+
+def login_page(request):
+    # Already logged in? Redirect to chat
+    if request.user.is_authenticated:
+        return redirect('/chat/')
+    return render(request, 'login.html')
+
+
+def register_page(request):
+    if request.user.is_authenticated:
+        return redirect('/chat/')
+    return render(request, 'register.html')
+
+
+def chat_page(request):
+    # Not logged in? Redirect to login
+    if not request.user.is_authenticated:
+        return redirect('/login/')
+    return render(request, 'chat.html')

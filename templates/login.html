@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Connexion — OMNIA Assistant{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="bg-ambient" aria-hidden="true"><div class="grid-overlay"></div></div>
+  <div class="auth-orb auth-orb-1"></div>
+  <div class="auth-orb auth-orb-2"></div>
+
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <img src="{% static 'images/cropped-EDIT04.png' %}" alt="OMNIA">
+      </div>
+      <span class="auth-brand-name">OMNIA Assistant</span>
+    </div>
+    <p class="auth-subtitle">Connectez-vous à votre espace étudiant</p>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <div class="form-group">
+      <label for="username">Nom d'utilisateur</label>
+      <input type="text" id="username" placeholder="votre_nom"
+             autocomplete="username" autofocus>
+    </div>
+
+    <div class="form-group">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" placeholder="••••••••"
+             autocomplete="current-password">
+    </div>
+
+    <button class="btn-primary" id="loginBtn" onclick="handleLogin()">
+      Se connecter
+    </button>
+
+    <div class="auth-footer">
+      Pas de compte ? <a href="/register/">Créer un compte</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); }); // stay wait the user id he clock an button in the keybord names Entrer
+
+  async function handleLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+    const btn      = document.getElementById('loginBtn');
+    if (!username || !password) { showError('Veuillez remplir tous les champs.'); return; }
+    setLoading(btn, true, 'Connexion...');
+    hideError();
+    try {
+      const r    = await fetch('/api/auth/login/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password })
+      });
+      const data = await r.json();
+      r.ok ? (window.location.href = '/chat/') : showError(data.error || 'Erreur de connexion.');
+    } catch { showError('Impossible de joindre le serveur.'); }
+    finally   { setLoading(btn, false, 'Se connecter'); }
+  }
+
+  function showError(msg) { const b=document.getElementById('errorBanner'); b.textContent=msg; b.style.display='block'; }
+  function hideError()    { document.getElementById('errorBanner').style.display='none'; }
+  function setLoading(btn, l, label) { btn.disabled=l; btn.textContent=label; }
+</script>
+{% endblock %}

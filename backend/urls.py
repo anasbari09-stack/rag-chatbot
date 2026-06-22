@@ -17,8 +17,15 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path, include
+from chatbot import views as page_views
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path('api/', include('chatbot.urls')),
+
+    # Page routes
+    path('', page_views.login_page),
+    path('login/', page_views.login_page, name='login'),
+    path('register/', page_views.register_page, name='register'),
+    path('chat/', page_views.chat_page, name='chat'),
 ]

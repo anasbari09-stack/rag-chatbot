@@ -22,4 +22,10 @@ urlpatterns = [
     # We use 'int' to ensure the user doesn't type text where we expect a number.
     path('conversations/<int:conversation_id>/messages/',
          views.conversation_detail_view, name='conversation-detail'),
+    
+    path('conversations/<int:conversation_id>/',
+     views.delete_conversation_view, name='delete-conversation'),
+
+     path('conversations/<int:conversation_id>/rename/', 
+     views.rename_conversation_view, name='rename-conversation'),
 ]

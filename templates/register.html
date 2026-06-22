@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Inscription — OMNIA Assistant{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="bg-ambient" aria-hidden="true"><div class="grid-overlay"></div></div>
+  <div class="auth-orb auth-orb-1"></div>
+  <div class="auth-orb auth-orb-2"></div>
+
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <img src="{% static 'images/cropped-EDIT04.png' %}" alt="OMNIA">
+      </div>
+      <span class="auth-brand-name">OMNIA Assistant</span>
+    </div>
+    <p class="auth-subtitle">Créez votre compte étudiant</p>
+
+    <div class="error-banner" id="errorBanner"></div>
+
+    <div class="form-group">
+      <label for="username">Nom d'utilisateur</label>
+      <input type="text" id="username" placeholder="votre_nom" autocomplete="username" autofocus>
+    </div>
+    <div class="form-group">
+      <label for="email">Email <span style="color:var(--text-ghost);font-weight:400">(optionnel)</span></label>
+      <input type="email" id="email" placeholder="vous@exemple.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" placeholder="Minimum 8 caractères" autocomplete="new-password">
+    </div>
+    <div class="form-group">
+      <label for="confirmPassword">Confirmer le mot de passe</label>
+      <input type="password" id="confirmPassword" placeholder="••••••••" autocomplete="new-password">
+    </div>
+
+    <button class="btn-primary" id="registerBtn" onclick="handleRegister()">
+      Créer mon compte
+    </button>
+
+    <div class="auth-footer">
+      Déjà un compte ? <a href="/login/">Se connecter</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  async function handleRegister() {
+    const username = document.getElementById('username').value.trim();
+    const email    = document.getElementById('email').value.trim();
+    const password = document.getElementById('password').value;
+    const confirm  = document.getElementById('confirmPassword').value;
+    const btn      = document.getElementById('registerBtn');
+    hideError();
+    if (!username || !password) { showError('Username et mot de passe requis.'); return; }
+    if (password !== confirm)   { showError('Les mots de passe ne correspondent pas.'); return; }
+    if (password.length < 8)    { showError('Mot de passe trop court (minimum 8 caractères).'); return; }
+    setLoading(btn, true, 'Création...');
+    try {
+      const r    = await fetch('/api/auth/register/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, email, password })
+      });
+      const data = await r.json();
+      r.ok ? await autoLogin(username, password) : showError(data.error || 'Erreur lors de la création.');
+    } catch { showError('Impossible de joindre le serveur.'); }
+    finally   { setLoading(btn, false, 'Créer mon compte'); }
+  }
+
+  async function autoLogin(u, p) {
+    const r = await fetch('/api/auth/login/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: u, password: p })
+    });
+    window.location.href = r.ok ? '/chat/' : '/login/';
+  }
+
+  function showError(msg) { const b=document.getElementById('errorBanner'); b.textContent=msg; b.style.display='block'; }
+  function hideError()    { document.getElementById('errorBanner').style.display='none'; }
+  function setLoading(btn, l, label) { btn.disabled=l; btn.textContent=label; }
+</script>
+{% endblock %}

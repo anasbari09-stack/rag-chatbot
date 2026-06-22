@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}OMNIA Assistant{% endblock %}</title>
+    {% load static %}
+
+    <!--
+      ENGINEERING DECISION: Two link tags, not one.
+      rel="preconnect" opens the TCP connection to Google Fonts before
+      the browser actually needs it — saves 100-200ms on font load.
+      The second tag actually downloads the fonts.
+
+      FONT CHOICE: Sora (display/brand) + DM Sans (body) + JetBrains Mono (code)
+      These match what style.css expects. Changing the fonts here without
+      changing style.css's font-family declarations will break the design.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% block content %}{% endblock %}
+    {% block extra_js %}{% endblock %}
+
+    <!--
+      ENGINEERING DECISION: This script is inline and at the END of body.
+      
+      Why inline (not external JS file)?
+      External JS files load asynchronously — they might run AFTER the browser
+      paints the page, causing a flash of the wrong theme.
+      Inline scripts run synchronously before any paint. No flash.
+      
+      Why end of body (not <head>)?
+      Scripts in <head> block HTML parsing until they finish.
+      Putting it here means the page can parse while this runs.
+      This specific script is so tiny (2 lines) that it doesn't matter much,
+      but the habit is correct.
+      
+      Why the IIFE wrapper (function(){ ... })()?
+      Creates a private scope. The variable 't' doesn't leak into window.
+      Professional habit — never pollute global scope unnecessarily.
+    -->
+    <script>
+      (function() {
+        const t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      })();
+    </script>
+</body>
+</html>

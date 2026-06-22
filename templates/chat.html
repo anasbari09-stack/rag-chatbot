@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Chat — OMNIA Assistant{% endblock %}
+
+{% block content %}
+
+<!-- Ambient background depth layers -->
+<div class="bg-ambient" aria-hidden="true">
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div class="modal-overlay hidden" id="deleteModal">
+  <div class="modal-card">
+    <div class="modal-icon">
+      <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    </div>
+    <div class="modal-title">Supprimer la conversation</div>
+    <div class="modal-body">Cette action est irréversible. Tous les messages seront définitivement supprimés.</div>
+    <div class="modal-actions">
+      <button class="btn-modal-cancel" onclick="closeDeleteModal()">Annuler</button>
+      <button class="btn-modal-danger" id="confirmDeleteBtn">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mobile sidebar backdrop -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebarMobile()"></div>
+
+<!-- Floating toggle (visible when sidebar closed) -->
+<button class="sidebar-toggle" id="sidebarToggle" onclick="toggleSidebar()" aria-label="Ouvrir le menu">
+  <svg viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+</button>
+
+<div class="chat-layout">
+
+  <!-- ══ SIDEBAR ════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <!-- Header -->
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <img src="{% static 'images/cropped-EDIT04.png' %}" alt="OMNIA">
+        </div>
+        OMNIA Assistant
+        <div class="status-dot" title="En ligne"></div>
+      </div>
+      <button class="btn-icon" onclick="toggleSidebar()" aria-label="Fermer">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+
+    <!-- New chat -->
+    <button class="btn-new-chat" onclick="startNewConversation()">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nouvelle conversation
+    </button>
+
+    <!-- Conv list -->
+    <div class="conv-list" id="convList">
+      <div class="skeleton" style="margin:.5rem .4rem 5px"></div>
+      <div class="skeleton sm" style="margin:0 .4rem 5px;width:72%"></div>
+      <div class="skeleton sm" style="margin:0 .4rem 5px;width:88%"></div>
+    </div>
+
+    <!-- Footer / user -->
+    <div class="sidebar-footer">
+      <div class="user-pill" onclick="handleLogout()">
+        <div class="user-avatar" id="userAvatarInitials">?</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarUsername">...</div>
+          <div class="user-role">Étudiant OMNIA</div>
+        </div>
+        <svg class="logout-icon" viewBox="0 0 24 24">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══ MAIN AREA ══════════════════════════════════════ -->
+  <div class="main-area" id="mainArea">
+
+    <!-- Header -->
+    <header class="header" id="header">
+      
+
+      <div class="header-center">
+        <div class="header-conv-title" id="headerConvTitle"></div>
+      </div>
+
+      <div class="header-actions">
+        <span class="header-username" id="headerUsername"></span>
+        <button class="theme-toggle" onclick="toggleTheme()" aria-label="Thème">
+          <div class="theme-thumb" id="themeIcon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </div>
+        </button>
+      </div>
+    </header>
+
+    <!-- Chat area -->
+    <div class="chat-area" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+      <!-- Welcome screen -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-logo-wrap">
+          <div class="logo-ring-2"></div>
+          <div class="logo-ring"></div>
+          <div class="welcome-logo">
+            <img src="{% static 'images/cropped-EDIT04.png' %}" alt="OMNIA">
+          </div>
+        </div>
+        <h1 class="welcome-title">Bonjour, <span>comment puis-je vous aider ?</span></h1>
+        <p class="welcome-sub">
+          Assistant officiel de l'école OMNIA.<br>
+          Posez vos questions sur les horaires, admissions, règlement, filières, et plus.
+        </p>
+        <div class="welcome-chips">
+          <div class="chip" onclick="sendChip('Quels sont les horaires de l\'école ?')">🕐 Horaires</div>
+          <div class="chip" onclick="sendChip('Comment s\'inscrire à l\'école ?')">📋 Inscriptions</div>
+          <div class="chip" onclick="sendChip('Comment contacter le secrétariat ?')">📞 Contact</div>
+          <div class="chip" onclick="sendChip('Quelles filières proposez-vous ?')">🎓 Filières</div>
+          <div class="chip" onclick="sendChip('Y a-t-il des bourses disponibles ?')">💰 Bourses</div>
+          <div class="chip" onclick="sendChip('Quelles sont les règles de l\'école ?')">📜 Règlement</div>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div class="messages-container hidden" id="messagesContainer"></div>
+
+      <!-- Input -->
+      <div class="input-area">
+        <div class="input-wrapper">
+          <div class="input-row">
+            <textarea id="messageInput"
+              placeholder="Posez votre question... (Entrée pour envoyer)"
+              rows="1" autocomplete="off"></textarea>
+            <button class="btn-send" id="sendBtn" onclick="sendMessage()" aria-label="Envoyer">
+              <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+        <p class="input-hint">Shift + Entrée pour une nouvelle ligne</p>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  window.OSBT_ASSISTANT_AVATAR = "{% static 'images/cropped-EDIT04.png' %}";
+</script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

@@ -1,9 +1,9 @@
 from dotenv import load_dotenv
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 load_dotenv()  #load data from .env because start jango anything where there are the keys
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'fallback-key-for-dev') #get the key if not find it take the replace one
 
 """
 Django settings for backend project.
@@ -23,16 +23,31 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
+def env_bool(name, default=False):
+    return os.getenv(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def env_list(name, default=None):
+    value = os.getenv(name, "")
+    if not value:
+        return default or []
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-q6c=cmo7t7nx94_+504b398yh=(_4wb&m)t*5ldx4a6k8q(pt%"
+SECRET_KEY = os.getenv("SECRET_KEY") or os.getenv("DJANGO_SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY environment variable is required.")
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env_bool("DEBUG", default=False)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS")
+if DEBUG and not ALLOWED_HOSTS:
+    ALLOWED_HOSTS = ["localhost", "127.0.0.1", "[::1]"]
+
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 
 # Application definition
@@ -49,6 +64,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -62,10 +78,11 @@ ROOT_URLCONF = "backend.urls"
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [],
+        "DIRS": [BASE_DIR / 'templates'],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
+                'django.template.context_processors.debug',
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
@@ -80,8 +97,41 @@ WSGI_APPLICATION = "backend.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
+
+def database_from_url(url):
+    parsed = urlparse(url)
+
+    if parsed.scheme == "sqlite":
+        raw_path = url.removeprefix("sqlite:///")
+        if raw_path in ("", "/"):
+            db_name = BASE_DIR / "db.sqlite3"
+        elif raw_path.startswith("/"):
+            db_name = Path(raw_path)
+        else:
+            db_name = BASE_DIR / raw_path
+
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": db_name,
+        }
+
+    if parsed.scheme in {"postgres", "postgresql"}:
+        return {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": parsed.path.lstrip("/"),
+            "USER": parsed.username or "",
+            "PASSWORD": parsed.password or "",
+            "HOST": parsed.hostname or "",
+            "PORT": str(parsed.port or ""),
+        }
+
+    raise RuntimeError("Unsupported DATABASE_URL scheme. Use sqlite:// or postgres://.")
+
+
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
 DATABASES = {
-    "default": {
+    "default": database_from_url(DATABASE_URL) if DATABASE_URL else {
         "ENGINE": "django.db.backends.sqlite3",
         "NAME": BASE_DIR / "db.sqlite3",
     }
@@ -122,7 +172,15 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
+STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 # How long a session lasts (in seconds)
 # 86400 = 24 hours
@@ -138,3 +196,7 @@ SESSION_SAVE_EVERY_REQUEST = True
 # Session cookie is not accessible via JavaScript
 # Prevents XSS attacks from stealing the session cookie
 SESSION_COOKIE_HTTPONLY = True
+
+# Enable these automatically when DEBUG=False.
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
