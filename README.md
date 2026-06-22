@@ -231,16 +231,33 @@ python -m chatbot.rag.ingest
 
 ## Screenshots
 
-Add screenshots here before publishing the repository:
+### Login
 
-```markdown
 ![Login page](docs/screenshots/login.png)
+
+### Registration
+
 ![Registration page](docs/screenshots/register.png)
-![Chat welcome screen](docs/screenshots/chat-welcome.png)
-![Active conversation](docs/screenshots/chat-conversation.png)
-![Conversation sidebar](docs/screenshots/conversation-sidebar.png)
-![Light theme](docs/screenshots/light-theme.png)
-```
+
+### Chat - Light Theme
+
+![Chat light theme](docs/screenshots/chat-light.png)
+
+### Chat - Dark Theme
+
+![Chat dark theme](docs/screenshots/chat-dark.png)
+
+### Conversation History
+
+![Conversation history](docs/screenshots/conversation-history.png)
+
+### Gemini Response
+
+![Gemini response](docs/screenshots/gemini-response.png)
+
+### Mobile View
+
+![Mobile view](docs/screenshots/mobile-view.png)
 
 ## Limitations
 
